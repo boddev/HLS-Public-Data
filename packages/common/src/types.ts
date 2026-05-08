@@ -74,16 +74,23 @@ export interface ExternalItemPayload {
 export interface CrawlState {
   crawlStatus: "idle" | "running" | "error";
   activeFullCrawlId?: string | null;
-  lastFullCrawl?: string;
-  lastIncrementalCrawl?: string;
+  lastFullCrawl?: string | null;
+  lastIncrementalCrawl?: string | null;
+  lastIncrementalReindexed: number;
   lastError?: string;
+  fullCrawlSchedule: {
+    days: boolean[];
+    cron: string;
+  };
+  incrementalCron: string;
   knownItemIds: string[];
   sources: Record<
     string,
     {
       enabled: boolean;
       itemCount: number;
-      lastSync?: string;
+      lastSync?: string | null;
+      lastChecksum?: string;
     }
   >;
 }

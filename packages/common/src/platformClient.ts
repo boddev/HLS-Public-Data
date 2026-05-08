@@ -1,11 +1,11 @@
 import type { DatasetDefinition } from "./types.js";
-import { loadCrawlState } from "./state.js";
+import { loadCrawlStateWithFallback } from "./state.js";
 
 export async function trySendHeartbeat(dataset: DatasetDefinition): Promise<boolean> {
   const platformUrl = process.env.PLATFORM_URL;
   if (!platformUrl) return false;
 
-  const state = loadCrawlState(dataset);
+  const state = await loadCrawlStateWithFallback(dataset);
   const configuredBaseUrl = process.env.CONNECTOR_BASE_URL;
   const hostname = process.env.WEBSITE_HOSTNAME;
   const baseUrl = configuredBaseUrl
