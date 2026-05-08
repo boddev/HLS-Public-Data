@@ -36,6 +36,17 @@ The connector plans follow these practices from the referenced guidance:
 - Ingest pre-computed summary items for aggregate questions rather than relying
   on Copilot to count or sum search results.
 
+The implementation should also follow the `NGO_Connectors` repository pattern:
+
+- One connector package and one Graph external connection per dataset.
+- Shared Node.js 20 + TypeScript Azure Functions runtime.
+- Shared `provision`, full crawl, incremental crawl, health, dashboard, and
+  heartbeat functions.
+- Shared hosting platform for connector registry, schema governance, uploads,
+  observability, alerts, audit, and secrets.
+- Declarative agent package per dataset.
+- Offline source mirroring and eval-set generation before production rollout.
+
 ## Dataset summary
 
 | Dataset | Source owner | Primary access | Auth | Typical formats | Update cadence | Rate-limit considerations | Connector priority |

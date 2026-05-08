@@ -45,12 +45,38 @@ Default recommended model:
 - Request only connector-owned Graph scopes:
   - `ExternalConnection.ReadWrite.OwnedBy`
   - `ExternalItem.ReadWrite.OwnedBy`
-- Store application secrets in managed secret storage.
-- Prefer Managed Identity for Azure-hosted crawlers.
+- Store application secrets in managed secret storage, preferably Azure Key
+  Vault for production.
+- Prefer Managed Identity for Azure-hosted platform services and crawlers where
+  supported.
+- Keep Azure deployment tenant/subscription settings separate from the Microsoft
+  365 tenant used by Graph connector runtime authentication.
 - Use read-only source access and separate integration identities where source
   authentication is ever required.
 - Log source and Graph errors without logging secrets, tokens, or sensitive
   headers.
+- Protect production platform APIs with Entra ID, role-based access control,
+  tenant scoping, and audit logging. Auth bypass is acceptable only for local
+  development.
+- Protect platform registry heartbeats with a shared secret or stronger
+  service-to-service authentication so arbitrary callers cannot register fake
+  connectors.
+- Do not expose admin crawl/provision endpoints anonymously in production; use
+  function keys, platform-mediated calls, private networking, or Entra
+  authorization according to the deployment target.
+
+## Platform governance model
+
+The hosting platform should centralize privileged operations so each connector
+does not need its own custom operator workflow:
+
+- Tenant lifecycle and offboarding decisions are recorded in the platform.
+- Schema drafts are validated and promoted before registration or reingestion.
+- Uploads are staged, validated, audited, and explicitly ingested.
+- Connector health, source counts, crawl status, and alerts are visible in the
+  observatory.
+- All mutating platform actions are written to an audit log with actor, tenant,
+  resource, action, and timestamp.
 
 ## Validation checklist
 
@@ -91,7 +117,7 @@ For each connector, test:
 
 - Every result opens the authoritative source page.
 - Links are stable across releases where possible.
-- Chunked items preserve the parent source URL.
+- Chunked items preserve the parent `itemUrl`.
 - Broken links are detected during crawl and flagged.
 
 ## Dataset-specific validation queries
@@ -114,6 +140,9 @@ For each connector, test:
   contacts.
 - Inline search result behavior is configured in Microsoft 365 Admin Center.
 - Monitoring is wired to operational alerts.
+- Connector heartbeat is registered in the hosting platform.
+- Platform dashboard and per-connector dashboard show consistent item counts,
+  source enablement, crawl status, and last sync timestamps.
 - Crawl frequency matches source update cadence and usage limits.
 - Runbooks exist for failed crawls, throttling, schema changes, and source
   format changes.

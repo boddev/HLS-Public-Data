@@ -6,21 +6,32 @@ not model nested source structures directly.
 
 ## Base schema
 
-All connectors should include these common properties.
+All connectors should include these common properties. The names intentionally
+match the reference connector implementation where possible so connector
+dashboards, declarative agents, eval tooling, and platform APIs can share one
+contract across datasets.
 
 | Property | Type | Attributes | Notes |
 |---|---|---|---|
 | `datasetName` | String | queryable, retrievable, refinable | Dataset display name |
-| `sourceSystem` | String | queryable, retrievable, refinable | Source platform or agency |
+| `sourceOrganization` | String | queryable, retrievable, refinable | Source agency, publisher, or platform |
 | `recordId` | String | queryable, retrievable, exact match | Source record ID |
+| `recordType` | String | queryable, retrievable, refinable | Detail, summary, chunk, catalog, or dataset-specific type |
 | `title` | String | searchable, queryable, retrievable | Semantic label: `title` |
 | `summary` | String | searchable, retrievable | Short human-readable summary |
-| `sourceUrl` | String | retrievable | Semantic label: `url` |
+| `itemUrl` | String | retrievable | Semantic label: `url`; canonical result URL |
+| `dataSourceUrl` | String | retrievable | Dataset landing page, methodology, or API URL |
 | `iconUrl` | String | retrievable | Semantic label: `iconUrl` |
-| `lastUpdatedDateTime` | DateTime | queryable, retrievable, refinable | Semantic label: `lastModifiedDateTime` |
+| `lastModified` | DateTime | queryable, retrievable, refinable | Semantic label: `lastModifiedDateTime` |
+| `tags` | StringCollection | queryable, retrievable, refinable, exact match | Shared categories and aliases; include `@odata.type` during ingestion |
 | `sourceTaxonomy` | StringCollection | queryable, retrievable, refinable | Categories, MeSH, taxonomy, chapters, etc. |
 | `externalReferences` | StringCollection | retrievable | Related source IDs and URLs |
 | `disclaimer` | String | retrievable | Dataset caveat |
+
+Every item should also include an external item `content` payload. Use `text`
+for short factual rows and `html` only when the record benefits from headings,
+lists, or tables. Collection properties must be emitted with the required Graph
+collection type annotation in item payloads.
 
 ## ClinicalTrials.gov
 
