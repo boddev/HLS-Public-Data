@@ -11,7 +11,8 @@
   "scripts": {
     "scaffold": "node tools/scaffold-connectors.mjs",
     "build": "npm run build -w @hls-connectors/common && npm run build -w hls-pubmed && npm run build -w hls-clinicaltrials && npm run build -w hls-npi && npm run build -w hls-icd10 && npm run build -w hls-biorxiv && npm run build -w hls-cms && npm run build -w hls-chembl && npm run build -w connector-platform",
-    "typecheck": "npm run build"
+    "typecheck": "npm run build",
+    "validate:sources": "node tools/validate-source-access.mjs"
   },
   "devDependencies": {
     "@types/node": "^20.14.0",

@@ -98,6 +98,28 @@ without Graph credentials. Set `PROVISION_GRAPH_CONNECTIONS=true`,
 provision and ingest into Microsoft Graph. Set `PUBMED_ENABLE_LIVE_FETCH=true`
 to use PubMed E-utilities for the PubMed reference connector.
 
+## Deploying to the existing NGO connector platform
+
+The NGO platform can host HLS connector registrations as long as each HLS
+connector is deployed as its own Azure Function or Container App and configured
+to heartbeat into the platform registry.
+
+```powershell
+Copy-Item .\setup\.env.template .\setup\.env
+# Fill Azure, Microsoft 365, ACR, Container Apps Environment, and
+# REGISTRY_SHARED_SECRET values in setup\.env.
+
+.\setup\deploy-connectors.ps1 `
+  -EnvFile .\setup\.env `
+  -DeployTarget container-app `
+  -PlatformUrl https://ngo-connector-platform.thankfulflower-1d439412.northcentralus.azurecontainerapps.io `
+  -PlatformTenantId internal `
+  -SetAppSettings
+```
+
+Use `-PlanOnly` first to print the build, ACR, Container Apps, and platform
+registration settings without making Azure changes.
+
 ## Recommended sequence
 
 1. Establish the shared connector template, setup scripts, and platform

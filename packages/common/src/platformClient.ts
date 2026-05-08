@@ -6,8 +6,13 @@ export async function trySendHeartbeat(dataset: DatasetDefinition): Promise<bool
   if (!platformUrl) return false;
 
   const state = loadCrawlState(dataset);
+  const configuredBaseUrl = process.env.CONNECTOR_BASE_URL;
   const hostname = process.env.WEBSITE_HOSTNAME;
-  const baseUrl = hostname ? `https://${hostname}` : "";
+  const baseUrl = configuredBaseUrl
+    ? configuredBaseUrl.replace(/\/+$/, "")
+    : hostname
+      ? `https://${hostname}`
+      : "";
   const response = await fetch(`${platformUrl.replace(/\/+$/, "")}/api/registry/heartbeat`, {
     method: "POST",
     headers: {
