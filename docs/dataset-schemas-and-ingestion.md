@@ -312,4 +312,3 @@ activity summary, mechanism, indication, chemical identifiers, and source link.
 - "Compounds active against EGFR in ChEMBL."
 - "Mechanism of action for imatinib."
 - "Assays measuring IC50 for target CHEMBL203."
-

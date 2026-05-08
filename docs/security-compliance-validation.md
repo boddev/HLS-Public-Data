@@ -117,4 +117,3 @@ For each connector, test:
 - Runbooks exist for failed crawls, throttling, schema changes, and source
   format changes.
 - Dataset owners and subject matter experts have reviewed result quality.
-

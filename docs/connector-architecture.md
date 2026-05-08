@@ -138,4 +138,3 @@ Each new connector should be implemented from the same template:
 11. Telemetry and health dashboard.
 12. Validation query set.
 13. Release checklist.
-

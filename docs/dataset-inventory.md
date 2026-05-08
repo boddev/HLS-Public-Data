@@ -147,4 +147,3 @@ The connector plans follow these practices from the referenced guidance:
 - **Source links:** ChEMBL entity pages and EMBL-EBI API/FTP resources.
 - **Implementation notes:** use bulk release downloads for large indexing;
   model the relational source as denormalized, connector-friendly item types.
-
