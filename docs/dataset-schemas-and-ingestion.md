@@ -38,7 +38,7 @@ One item per clinical study.
 | `interventions` | StringCollection | searchable, queryable, retrievable |
 | `studyPhase` | String | queryable, retrievable, refinable |
 | `overallStatus` | String | queryable, retrievable, refinable |
-| `sponsorName` | String | searchable, queryable, retrievable, refinable |
+| `sponsorName` | String | searchable, queryable, retrievable |
 | `locations` | StringCollection | searchable, queryable, retrievable |
 | `eligibilitySummary` | String | searchable, retrievable |
 | `startDate` | DateTime | queryable, retrievable, refinable |
@@ -80,12 +80,12 @@ Start with:
 |---|---|---|
 | `cmsDatasetId` | String | queryable, retrievable, exact match |
 | `cmsDatasetTitle` | String | searchable, queryable, retrievable |
-| `measureName` | String | searchable, queryable, retrievable, refinable |
+| `measureName` | String | searchable, queryable, retrievable |
 | `providerId` | String | queryable, retrievable, exact match |
 | `providerName` | String | searchable, queryable, retrievable |
 | `facilityType` | String | queryable, retrievable, refinable |
 | `reportingPeriod` | String | queryable, retrievable, refinable |
-| `geography` | String | searchable, queryable, retrievable, refinable |
+| `geography` | String | searchable, queryable, retrievable |
 | `metricValue` | Double | queryable, retrievable |
 | `methodologyUrl` | String | retrievable |
 
@@ -123,9 +123,9 @@ One item per PubMed article record.
 | `articleTitle` | String | searchable, queryable, retrievable |
 | `abstractText` | String | searchable, retrievable |
 | `authors` | StringCollection | searchable, queryable, retrievable |
-| `journalTitle` | String | searchable, queryable, retrievable, refinable |
+| `journalTitle` | String | searchable, queryable, retrievable |
 | `publicationDate` | DateTime | queryable, retrievable, refinable |
-| `meshTerms` | StringCollection | searchable, queryable, retrievable, refinable |
+| `meshTerms` | StringCollection | searchable, queryable, retrievable |
 | `doi` | String | queryable, retrievable, exact match |
 | `articleTypes` | StringCollection | queryable, retrievable, refinable |
 
@@ -162,7 +162,7 @@ One item per NPI record.
 | `providerName` | String | searchable, queryable, retrievable |
 | `organizationName` | String | searchable, queryable, retrievable |
 | `taxonomyCodes` | StringCollection | queryable, retrievable, refinable |
-| `taxonomyDescriptions` | StringCollection | searchable, queryable, retrievable, refinable |
+| `taxonomyDescriptions` | StringCollection | searchable, queryable, retrievable |
 | `practiceAddress` | String | searchable, queryable, retrievable |
 | `mailingAddress` | String | retrievable |
 | `phoneNumber` | String | retrievable |
@@ -201,8 +201,8 @@ One item per code per release year.
 | `codeSystem` | String | queryable, retrievable, refinable |
 | `shortDescription` | String | searchable, queryable, retrievable |
 | `longDescription` | String | searchable, retrievable |
-| `chapter` | String | searchable, queryable, retrievable, refinable |
-| `category` | String | searchable, queryable, retrievable, refinable |
+| `chapter` | String | searchable, queryable, retrievable |
+| `category` | String | searchable, queryable, retrievable |
 | `parentCode` | String | queryable, retrievable, exact match |
 | `releaseYear` | Int64 | queryable, retrievable, refinable |
 | `effectiveDate` | DateTime | queryable, retrievable, refinable |
@@ -238,7 +238,7 @@ One item per preprint version, with optional latest-version summary item.
 | `preprintTitle` | String | searchable, queryable, retrievable |
 | `abstractText` | String | searchable, retrievable |
 | `authors` | StringCollection | searchable, queryable, retrievable |
-| `category` | String | searchable, queryable, retrievable, refinable |
+| `category` | String | searchable, queryable, retrievable |
 | `postedDate` | DateTime | queryable, retrievable, refinable |
 | `version` | String | queryable, retrievable, refinable |
 | `license` | String | queryable, retrievable, refinable |
@@ -280,13 +280,13 @@ Start with denormalized connector items:
 | `entityType` | String | queryable, retrievable, refinable |
 | `moleculeName` | String | searchable, queryable, retrievable |
 | `synonyms` | StringCollection | searchable, queryable, retrievable |
-| `targetName` | String | searchable, queryable, retrievable, refinable |
+| `targetName` | String | searchable, queryable, retrievable |
 | `assayDescription` | String | searchable, retrievable |
 | `activityType` | String | queryable, retrievable, refinable |
 | `activityValue` | Double | queryable, retrievable |
 | `activityUnits` | String | queryable, retrievable, refinable |
 | `mechanismOfAction` | String | searchable, queryable, retrievable |
-| `indication` | String | searchable, queryable, retrievable, refinable |
+| `indication` | String | searchable, queryable, retrievable |
 | `smiles` | String | queryable, retrievable |
 | `inchiKey` | String | queryable, retrievable, exact match |
 
