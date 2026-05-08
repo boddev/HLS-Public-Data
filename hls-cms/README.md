@@ -1,0 +1,26 @@
+# HLS CMS Public Datasets
+
+Agents Toolkit-style Microsoft 365 Copilot Connector package for CMS public datasets.
+
+## Data source
+
+- **Source:** Centers for Medicare & Medicaid Services
+- **Connection ID:** `hlscms`
+- **Source URL:** https://data.cms.gov/
+- **Caveat:** Public CMS data may be aggregated, lagged, methodology-dependent, and dataset-specific; users must consult methodology files.
+
+## Local build
+
+```powershell
+npm install
+npm run build
+func start
+```
+
+The connector registers Azure Functions for provision, full crawl, incremental crawl, health, dashboard, and heartbeat. By default crawls run in dry-run mode and use deterministic seed data so the package can be validated without credentials. Set `INGEST_TO_GRAPH=true` and configure `TENANT_ID`, `CLIENT_ID`, and `CLIENT_SECRET` to push items to Microsoft Graph.
+
+For PubMed, set `PUBMED_ENABLE_LIVE_FETCH=true` to fetch a small page of live E-utilities results during crawls.
+
+## Agents Toolkit
+
+`teamsapp.yml` and `teamsapp.local.yml` provide Agents Toolkit lifecycle metadata. The declarative agent in `declarativeAgent.json` references the `hlscms` Graph connector.

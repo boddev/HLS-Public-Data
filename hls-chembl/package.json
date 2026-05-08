@@ -1,0 +1,24 @@
+{
+  "name": "hls-chembl",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Microsoft 365 Copilot Connector for ChEMBL",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "func start",
+    "prestart": "npm run build"
+  },
+  "dependencies": {
+    "@azure/functions": "^4.5.0",
+    "@hls-connectors/common": "file:../packages/common"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "typescript": "^5.5.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

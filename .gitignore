@@ -1,0 +1,10 @@
+node_modules/
+dist/
+data/
+*.log
+.env
+.env.*
+!.env.example
+!.env.template
+local.settings.json
+*.user

@@ -1,7 +1,7 @@
-# HLS Public Data Copilot Connector Plans
+# HLS Public Data Copilot Connectors
 
-This repository documents a reusable approach for creating Microsoft 365
-Copilot Connectors for public health and life sciences datasets:
+This repository contains Agents Toolkit-style Microsoft 365 Copilot Connector
+packages for public health and life sciences datasets:
 
 - ClinicalTrials.gov
 - CMS public datasets
@@ -26,14 +26,15 @@ The plans are aligned to:
 - [Hosting platform, deployment, and evaluation plan](docs/hosting-platform-and-deployment.md)
 - [Prioritized implementation roadmap](docs/implementation-roadmap.md)
 
-## Target implementation approach
+## Implementation approach
 
 This repo should follow the same implementation pattern as `NGO_Connectors`:
 
 - One deployable connector package per dataset, each backed by its own Microsoft
   Graph external connection and tuned schema.
-- Node.js 20 + TypeScript Azure Functions for connector runtime, deployable to
-  Azure Functions or Azure Container Apps.
+- Microsoft 365 Agents Toolkit lifecycle files plus Node.js 20 + TypeScript
+  Azure Functions connector runtimes, deployable to Azure Functions or Azure
+  Container Apps.
 - A shared connector contract: provision, full crawl, incremental crawl, health,
   dashboard, and heartbeat endpoints.
 - Declarative agent metadata per connector so each dataset can surface as a
@@ -60,6 +61,42 @@ HLS-Public-Data/
   agent-packages/
   data/              # local source mirrors and eval outputs; gitignored
 ```
+
+Implemented packages:
+
+| Package | Connection ID | Purpose |
+|---|---|---|
+| `hls-pubmed` | `hlspubmed` | PubMed article metadata and abstracts; supports optional live E-utilities fetch. |
+| `hls-clinicaltrials` | `hlsclinicaltrials` | ClinicalTrials.gov study records. |
+| `hls-npi` | `hlsnpi` | NPI / NPPES provider registry records. |
+| `hls-icd10` | `hlsicd10` | ICD-10 code reference records. |
+| `hls-biorxiv` | `hlsbiorxiv` | bioRxiv preprint metadata. |
+| `hls-cms` | `hlscms` | CMS public dataset catalog and selected measure rows. |
+| `hls-chembl` | `hlschembl` | ChEMBL molecule, target, assay, and activity-summary records. |
+
+## Local development
+
+```powershell
+npm install
+npm run build
+npm start -w connector-platform
+```
+
+Each connector can also be built independently:
+
+```powershell
+cd hls-pubmed
+npm install
+npm run build
+func start
+```
+
+By default, crawls run in dry-run mode with deterministic seed records so the
+runtime, schema, declarative agent, and platform integration can be validated
+without Graph credentials. Set `PROVISION_GRAPH_CONNECTIONS=true`,
+`INGEST_TO_GRAPH=true`, `TENANT_ID`, `CLIENT_ID`, and `CLIENT_SECRET` to
+provision and ingest into Microsoft Graph. Set `PUBMED_ENABLE_LIVE_FETCH=true`
+to use PubMed E-utilities for the PubMed reference connector.
 
 ## Recommended sequence
 

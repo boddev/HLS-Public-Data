@@ -1,0 +1,27 @@
+# Microsoft 365 Agents Toolkit lifecycle file for ClinicalTrials.gov.
+# This project keeps ingestion runtime deployment in deploy.ps1/setup scripts and
+# uses Agents Toolkit metadata for connector and declarative-agent lifecycle.
+version: v1.7
+
+provision:
+  - uses: aadApp/create
+    with:
+      name: local-hls-clinicaltrials
+      generateClientSecret: true
+      signInAudience: AzureADMyOrg
+    writeToEnvironmentFile:
+      clientId: AAD_APP_CLIENT_ID
+      clientSecret: SECRET_AAD_APP_CLIENT_SECRET
+      objectId: AAD_APP_OBJECT_ID
+      tenantId: AAD_APP_TENANT_ID
+
+  - uses: script
+    name: build connector
+    with:
+      run: npm install && npm run build
+
+deploy:
+  - uses: script
+    name: deploy function runtime
+    with:
+      run: pwsh ./deploy.ps1 -PlanOnly
