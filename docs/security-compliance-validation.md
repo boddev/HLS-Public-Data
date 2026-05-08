@@ -58,7 +58,8 @@ Default recommended model:
 
 - `title`, `url`, and `iconUrl` semantic labels are set.
 - Label properties are retrievable.
-- Searchable and refinable are not assigned to the same property.
+- No property in these planned schemas is assigned both searchable and
+  refinable; document and test any future dataset-specific exception before use.
 - Exact-match properties are not searchable.
 - Collection properties use correct Graph collection metadata at ingestion.
 - Required base properties exist for every item.
