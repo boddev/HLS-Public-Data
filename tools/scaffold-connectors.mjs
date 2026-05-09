@@ -1714,6 +1714,11 @@ async function writeConnectors() {
       json({
         version: "2.0",
         functionTimeout: "04:00:00",
+        extensions: {
+          queues: {
+            messageEncoding: "none",
+          },
+        },
         extensionBundle: {
           id: "Microsoft.Azure.Functions.ExtensionBundle",
           version: "[4.*, 5.0.0)",

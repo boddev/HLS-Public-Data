@@ -39,10 +39,20 @@ export async function runCrawl(
   const trackKnownItemIds = process.env.TRACK_KNOWN_ITEM_IDS === "true";
   const errors: string[] = [];
   const succeededItemIds: string[] = [];
+  const startedAt = new Date().toISOString();
   let total = 0;
   let detailRecords = 0;
   let succeeded = 0;
   let failed = 0;
+  let lastProgressTotal = state.sources[dataset.key]?.itemCount ?? 0;
+
+  state.crawlStatus = "running";
+  state.sources[dataset.key] = {
+    enabled: state.sources[dataset.key]?.enabled ?? true,
+    itemCount: lastProgressTotal,
+    lastSync: startedAt,
+  };
+  await saveCrawlStateAsync(dataset, state);
 
   for await (const batch of fetchRecordBatches(dataset, { since })) {
     detailRecords += batch.length;
@@ -63,7 +73,27 @@ export async function runCrawl(
         failed++;
         errors.push(`${item.id}: ${error instanceof Error ? error.message : String(error)}`);
       }
+
+      if (total - lastProgressTotal >= 25) {
+        await saveProgress(dataset, {
+          total,
+          succeeded,
+          failed,
+          timestamp: new Date().toISOString(),
+          error: errors[0],
+        });
+        lastProgressTotal = total;
+      }
     }
+
+    await saveProgress(dataset, {
+      total,
+      succeeded,
+      failed,
+      timestamp: new Date().toISOString(),
+      error: errors[0],
+    });
+    lastProgressTotal = total;
   }
 
   const summaryItem = transformToExternalItem(dataset, generateSummaryRecordForCount(dataset, detailRecords));
@@ -130,6 +160,30 @@ export async function runCrawl(
     errors,
     dryRun,
   };
+}
+
+async function saveProgress(
+  dataset: DatasetDefinition,
+  progress: {
+    total: number;
+    succeeded: number;
+    failed: number;
+    timestamp: string;
+    error?: string;
+  }
+): Promise<void> {
+  const state = await loadCrawlStateWithFallback(dataset);
+  state.crawlStatus = progress.failed > 0 ? "error" : "running";
+  state.sources[dataset.key] = {
+    enabled: state.sources[dataset.key]?.enabled ?? true,
+    itemCount: Math.max(progress.total, state.sources[dataset.key]?.itemCount ?? 0),
+    lastSync: progress.timestamp,
+  };
+  state.lastIncrementalReindexed = progress.succeeded;
+  if (progress.error) {
+    state.lastError = progress.error;
+  }
+  await saveCrawlStateAsync(dataset, state);
 }
 
 function mergeItemIds(previousItemIds: string[], succeededItemIds: string[]): string[] {
