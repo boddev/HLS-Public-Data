@@ -19,7 +19,8 @@
     "@azure/identity": "^4.2.0",
     "@azure/storage-blob": "^12.31.0",
     "@microsoft/microsoft-graph-client": "^3.0.7",
-    "isomorphic-fetch": "^3.0.0"
+    "isomorphic-fetch": "^3.0.0",
+    "jszip": "^3.10.1"
   },
   "devDependencies": {
     "@types/node": "^20.14.0",

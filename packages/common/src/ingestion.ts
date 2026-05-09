@@ -1,5 +1,5 @@
 import { fetchRecords, generateSummaryRecords } from "./dataSource.js";
-import { putItem } from "./graphService.js";
+import { deleteItem, putItem } from "./graphService.js";
 import { loadCrawlStateWithFallback, saveCrawlStateAsync } from "./state.js";
 import { transformToExternalItem } from "./transform.js";
 import type { DatasetDefinition } from "./types.js";
@@ -41,16 +41,19 @@ export async function runCrawl(
   );
   const dryRun = process.env.INGEST_TO_GRAPH !== "true";
   const errors: string[] = [];
+  const succeededItemIds: string[] = [];
   let succeeded = 0;
   let failed = 0;
 
   if (dryRun) {
     succeeded = items.length;
+    succeededItemIds.push(...items.map((item) => item.id));
   } else {
     for (const item of items) {
       try {
         await putItem(dataset, item);
         succeeded++;
+        succeededItemIds.push(item.id);
       } catch (error: unknown) {
         failed++;
         errors.push(`${item.id}: ${error instanceof Error ? error.message : String(error)}`);
@@ -60,9 +63,26 @@ export async function runCrawl(
 
   const timestamp = new Date().toISOString();
   const nextState = await loadCrawlStateWithFallback(dataset);
+  const previousItemIds = nextState.knownItemIds;
+  const staleItemIds = previousItemIds.filter((itemId) => !succeededItemIds.includes(itemId));
+  const canPruneStaleItems = mode === "full" && failed === 0;
+  if (!dryRun && canPruneStaleItems) {
+    for (const itemId of staleItemIds) {
+      try {
+        await deleteItem(dataset, itemId);
+      } catch (error: unknown) {
+        failed++;
+        errors.push(`${itemId}: delete failed: ${error instanceof Error ? error.message : String(error)}`);
+      }
+    }
+  }
+  const shouldPruneKnownItems = canPruneStaleItems && failed === 0;
+
   nextState.crawlStatus = failed > 0 ? "error" : "idle";
   nextState.activeFullCrawlId = null;
-  nextState.knownItemIds = items.map((item) => item.id);
+  nextState.knownItemIds = shouldPruneKnownItems
+    ? succeededItemIds
+    : mergeItemIds(previousItemIds, succeededItemIds);
   nextState.sources[dataset.key] = {
     enabled: nextState.sources[dataset.key]?.enabled ?? true,
     itemCount: items.length,
@@ -73,7 +93,11 @@ export async function runCrawl(
     nextState.lastIncrementalCrawl = timestamp;
     nextState.lastIncrementalReindexed = succeeded;
   }
-  if (errors.length > 0) nextState.lastError = errors[0];
+  if (errors.length > 0) {
+    nextState.lastError = errors[0];
+  } else {
+    delete nextState.lastError;
+  }
   await saveCrawlStateAsync(dataset, nextState);
 
   return {
@@ -83,4 +107,8 @@ export async function runCrawl(
     errors,
     dryRun,
   };
+}
+
+function mergeItemIds(previousItemIds: string[], succeededItemIds: string[]): string[] {
+  return [...new Set([...previousItemIds, ...succeededItemIds])];
 }

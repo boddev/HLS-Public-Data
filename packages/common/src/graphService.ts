@@ -84,6 +84,34 @@ export async function putItem(
   }
 }
 
+export async function deleteItem(
+  dataset: DatasetDefinition,
+  itemId: string,
+  maxRetries = 5
+): Promise<void> {
+  const graph = getGraphClient();
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      await graph
+        .api(`/external/connections/${dataset.connectionId}/items/${encodeURIComponent(itemId)}`)
+        .delete();
+      return;
+    } catch (error: unknown) {
+      const err = error as {
+        statusCode?: number;
+        headers?: Record<string, string> | { get(name: string): string | null };
+      };
+      const statusCode = err.statusCode ?? 0;
+      if (statusCode === 404) return;
+      const retryable = (statusCode === 429 || statusCode >= 500) && attempt < maxRetries;
+      if (!retryable) throw error;
+
+      const retryAfter = getRetryAfterSeconds(err.headers, attempt);
+      await delay(retryAfter * 1000);
+    }
+  }
+}
+
 function getRetryAfterSeconds(
   headers: Record<string, string> | { get(name: string): string | null } | undefined,
   attempt: number
