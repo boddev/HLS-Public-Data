@@ -95,8 +95,9 @@ By default, crawls run in dry-run mode with deterministic seed records so the
 runtime, schema, declarative agent, and platform integration can be validated
 without Graph credentials. Set `PROVISION_GRAPH_CONNECTIONS=true`,
 `INGEST_TO_GRAPH=true`, `TENANT_ID`, `CLIENT_ID`, and `CLIENT_SECRET` to
-provision and ingest into Microsoft Graph. Set `PUBMED_ENABLE_LIVE_FETCH=true`
-to use PubMed E-utilities for the PubMed reference connector.
+provision and ingest live public source data into Microsoft Graph. Full crawls
+page through the data available from each source; the dashboard sample endpoint
+returns a bounded preview so the UI remains responsive.
 
 ## Deploying to the existing NGO connector platform
 

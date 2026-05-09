@@ -569,7 +569,7 @@ func start
 
 The connector registers Azure Functions for provision, full crawl, incremental crawl, health, dashboard, and heartbeat. By default crawls run in dry-run mode and use deterministic seed data so the package can be validated without credentials. Set \`INGEST_TO_GRAPH=true\` and configure \`TENANT_ID\`, \`CLIENT_ID\`, and \`CLIENT_SECRET\` to push items to Microsoft Graph.
 
-For PubMed, set \`PUBMED_ENABLE_LIVE_FETCH=true\` to fetch a small page of live E-utilities results during crawls.
+Set \`HLS_ENABLE_LIVE_FETCH=true\` or \`INGEST_TO_GRAPH=true\` to fetch live source data. Full crawls page through the data available from the source; \`/api/sample-items\` returns a bounded preview for dashboard use.
 
 ## Agents Toolkit
 
@@ -640,9 +640,8 @@ INGEST_TO_GRAPH=false
 PLATFORM_URL=
 PLATFORM_TENANT_ID=internal
 REGISTRY_SHARED_SECRET=
-PUBMED_ENABLE_LIVE_FETCH=false
+HLS_ENABLE_LIVE_FETCH=false
 PUBMED_QUERY=healthcare
-PUBMED_RETMAX=10
 `;
 }
 
@@ -1073,7 +1072,7 @@ export async function fetchRecords(
   dataset: DatasetDefinition,
   options: { since?: Date; maxRecords?: number } = {}
 ): Promise<NormalizedRecord[]> {
-  if (dataset.key === "pubmed" && process.env.PUBMED_ENABLE_LIVE_FETCH === "true") {
+  if (dataset.key === "pubmed" && process.env.HLS_ENABLE_LIVE_FETCH === "true") {
     return fetchPubMedRecords(options.maxRecords);
   }
 
@@ -1103,9 +1102,9 @@ export function generateSummaryRecords(
   ];
 }
 
-async function fetchPubMedRecords(maxRecords = Number(process.env.PUBMED_RETMAX ?? "10")): Promise<NormalizedRecord[]> {
+async function fetchPubMedRecords(maxRecords?: number): Promise<NormalizedRecord[]> {
   const query = process.env.PUBMED_QUERY ?? "healthcare";
-  const retmax = Math.min(Math.max(maxRecords, 1), 25);
+  const retmax = maxRecords ?? 500;
   const searchUrl = new URL("https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi");
   searchUrl.searchParams.set("db", "pubmed");
   searchUrl.searchParams.set("term", query);

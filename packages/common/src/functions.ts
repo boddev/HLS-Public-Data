@@ -156,6 +156,7 @@ export function registerConnectorFunctions(dataset: DatasetDefinition): void {
     authLevel: "anonymous",
     handler: async () => {
       const state = await loadCrawlStateWithFallback(dataset);
+      const itemsIndexed = state.sources[dataset.key]?.itemCount ?? state.knownItemIds.length;
       return {
         status: 200,
         headers: jsonCorsHeaders(),
@@ -166,12 +167,12 @@ export function registerConnectorFunctions(dataset: DatasetDefinition): void {
           lastFullCrawl: state.lastFullCrawl,
           lastIncrementalCrawl: state.lastIncrementalCrawl,
           lastIncrementalReindexed: state.lastIncrementalReindexed,
-          itemsIndexed: state.knownItemIds.length,
+          itemsIndexed,
           fullCrawlSchedule: state.fullCrawlSchedule,
           incrementalCron: state.incrementalCron,
           graphConfigured: !!(process.env.TENANT_ID && process.env.CLIENT_ID && process.env.CLIENT_SECRET),
           ingestToGraph: process.env.INGEST_TO_GRAPH === "true",
-          graphConnection: getGraphConnectionStatus(state.knownItemIds.length),
+          graphConnection: getGraphConnectionStatus(itemsIndexed),
           lastError: state.lastError,
           sources: Object.entries(state.sources).map(([name, source]) => ({
             name,
@@ -214,7 +215,7 @@ export function registerConnectorFunctions(dataset: DatasetDefinition): void {
           jsonBody: [],
         };
       }
-      const records = await fetchRecords(dataset);
+      const records = await fetchRecords(dataset, { maxRecords: 100 });
       return {
         status: 200,
         jsonBody: [...records, ...generateSummaryRecords(dataset, records)].map((record) =>

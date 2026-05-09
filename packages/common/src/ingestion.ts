@@ -1,4 +1,4 @@
-import { fetchRecords, generateSummaryRecords } from "./dataSource.js";
+import { fetchRecordBatches, generateSummaryRecordForCount } from "./dataSource.js";
 import { deleteItem, putItem } from "./graphService.js";
 import { loadCrawlStateWithFallback, saveCrawlStateAsync } from "./state.js";
 import { transformToExternalItem } from "./transform.js";
@@ -35,25 +35,30 @@ export async function runCrawl(
     mode === "incremental" && state.lastIncrementalCrawl
       ? new Date(state.lastIncrementalCrawl)
       : undefined;
-  const records = await fetchRecords(dataset, { since });
-  const items = [...records, ...generateSummaryRecords(dataset, records)].map((record) =>
-    transformToExternalItem(dataset, record)
-  );
   const dryRun = process.env.INGEST_TO_GRAPH !== "true";
+  const trackKnownItemIds = process.env.TRACK_KNOWN_ITEM_IDS === "true";
   const errors: string[] = [];
   const succeededItemIds: string[] = [];
+  let total = 0;
+  let detailRecords = 0;
   let succeeded = 0;
   let failed = 0;
 
-  if (dryRun) {
-    succeeded = items.length;
-    succeededItemIds.push(...items.map((item) => item.id));
-  } else {
-    for (const item of items) {
+  for await (const batch of fetchRecordBatches(dataset, { since })) {
+    detailRecords += batch.length;
+    for (const record of batch) {
+      const item = transformToExternalItem(dataset, record);
+      total++;
+      if (dryRun) {
+        succeeded++;
+        if (trackKnownItemIds) succeededItemIds.push(item.id);
+        continue;
+      }
+
       try {
         await putItem(dataset, item);
         succeeded++;
-        succeededItemIds.push(item.id);
+        if (trackKnownItemIds) succeededItemIds.push(item.id);
       } catch (error: unknown) {
         failed++;
         errors.push(`${item.id}: ${error instanceof Error ? error.message : String(error)}`);
@@ -61,11 +66,27 @@ export async function runCrawl(
     }
   }
 
+  const summaryItem = transformToExternalItem(dataset, generateSummaryRecordForCount(dataset, detailRecords));
+  total++;
+  if (dryRun) {
+    succeeded++;
+    if (trackKnownItemIds) succeededItemIds.push(summaryItem.id);
+  } else {
+    try {
+      await putItem(dataset, summaryItem);
+      succeeded++;
+      if (trackKnownItemIds) succeededItemIds.push(summaryItem.id);
+    } catch (error: unknown) {
+      failed++;
+      errors.push(`${summaryItem.id}: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+
   const timestamp = new Date().toISOString();
   const nextState = await loadCrawlStateWithFallback(dataset);
   const previousItemIds = nextState.knownItemIds;
   const staleItemIds = previousItemIds.filter((itemId) => !succeededItemIds.includes(itemId));
-  const canPruneStaleItems = mode === "full" && failed === 0;
+  const canPruneStaleItems = trackKnownItemIds && mode === "full" && failed === 0;
   if (!dryRun && canPruneStaleItems) {
     for (const itemId of staleItemIds) {
       try {
@@ -80,12 +101,14 @@ export async function runCrawl(
 
   nextState.crawlStatus = failed > 0 ? "error" : "idle";
   nextState.activeFullCrawlId = null;
-  nextState.knownItemIds = shouldPruneKnownItems
-    ? succeededItemIds
-    : mergeItemIds(previousItemIds, succeededItemIds);
+  nextState.knownItemIds = trackKnownItemIds
+    ? shouldPruneKnownItems
+      ? succeededItemIds
+      : mergeItemIds(previousItemIds, succeededItemIds)
+    : previousItemIds;
   nextState.sources[dataset.key] = {
     enabled: nextState.sources[dataset.key]?.enabled ?? true,
-    itemCount: items.length,
+    itemCount: total,
     lastSync: timestamp,
   };
   if (mode === "full") nextState.lastFullCrawl = timestamp;
@@ -101,7 +124,7 @@ export async function runCrawl(
   await saveCrawlStateAsync(dataset, nextState);
 
   return {
-    total: items.length,
+    total,
     succeeded,
     failed,
     errors,
